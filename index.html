@@ -51,7 +51,10 @@
   .note:last-child { border-bottom: none; }
   .note .meta { font-size: 13px; color: #6b7280; margin-bottom: 4px; }
   .note .meta b { color: #242423; font-weight: 600; }
-  .note .text { font-size: 13px; color: #374151; line-height: 1.6; }
+  .note .text { font-size: 13px; color: #374151; line-height: 1.6; white-space: pre-line; }
+  .demobar { background: #fff8e1; border-bottom: 1px solid #f0dca0; padding: 8px 20px; font-size: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .demobar select { font-size: 12px; padding: 4px 8px; max-width: 460px; }
+  .demobar .desc { color: #6b5b1a; }
 
   .note .author { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: #f3f2ef; border: 1px solid #e7e5df; color: #4f4e4c; font-size: 11px; font-weight: 500; vertical-align: 1px; }
   .note .byline { font-size: 12px; font-style: italic; color: #6b7280; margin-bottom: 6px; }
@@ -102,6 +105,10 @@
 </head>
 <body>
 <div class="topbar">user@useremail.com · Tenant</div>
+<div class="demobar"><b>Mockup control (will not be part of the final product):</b> example phone number
+  <select id="demoPhone"></select>
+  <span class="desc" id="demoDesc"></span>
+</div>
 <div class="header">
   <h1>NexReach</h1>
   <div style="display:flex;gap:12px">
@@ -114,11 +121,11 @@
   <div class="sidebar">
     <div class="sitecard">
       <div class="title"><span>Site Details</span><a>Edit</a></div>
-      <div class="field"><div class="l">Site Name</div><div class="v">Manhattan Internal Medicine</div></div>
-      <div class="field"><div class="l">Primary Address</div><div class="v">123 Main St., #330,
+      <div class="field"><div class="l">Site Name</div><div class="v" id="siteName">Manhattan Internal Medicine</div></div>
+      <div class="field"><div class="l">Primary Address</div><div class="v" id="siteAddr">123 Main St., #330,
 New York, NY 12345</div></div>
-      <div class="field"><div class="l">Phone Number</div><div class="v">718-555-1234</div></div>
-      <div class="field"><div class="l">Fax Number</div><div class="v">718-555-5678</div></div>
+      <div class="field"><div class="l">Phone Number</div><div class="v" id="sitePhone">718-555-1234</div></div>
+      <div class="field"><div class="l">Fax Number</div><div class="v" id="siteFax">718-555-5678</div></div>
       <div class="field"><div class="l">Primary Contact</div><div class="v">Mason Reed</div></div>
       <div class="field"><div class="l">Primary Contact Email</div><div class="v">mason@manhattanim.com</div></div>
       <div class="field"><div class="l">Preferred Retrieval Method</div><div class="v">Offsite</div></div>
@@ -168,7 +175,7 @@ New York, NY 12345</div></div>
           </div>
         </div>
       </div>
-      <div style="margin-left:auto"><div class="muted" style="font-size:12px">Reference ID</div><b style="font-size:14px">NR-718-555-12345</b></div>
+      <div style="margin-left:auto"><div class="muted" style="font-size:12px">Reference ID</div><b style="font-size:14px" id="refId">NR-718-555-12345</b></div>
     </div>
 
     <hr />
@@ -262,24 +269,7 @@ New York, NY 12345</div></div>
         <span><span class="iconbtn" data-move title="Move to left">⇄</span><span class="iconbtn" data-close>✕</span></span></div>
       <div class="sub">These are notes shared by the client about this site. Use as guidance, but follow NexReach guidance and your SOP if they differ.</div>
     </div>
-    <div class="list">
-      <div class="note">
-        <div class="meta" data-ts="2026-03-20T13:05:00Z"><b>Mar 20, 2026</b> | 9:05 AM ET<span class="author" title="Author: client">Aetna</span></div>
-        <div class="text">Please outreach to the provider office today between 1-3:00 central time.</div>
-      </div>
-      <div class="note">
-        <div class="meta" data-ts="2026-03-19T17:30:00Z"><b>Mar 19, 2026</b> | 1:30 PM ET<span class="author" title="Author: client">Centene</span></div>
-        <div class="text">DV is not at the correct location. Please move to NC and use 456 Oak Ave., Suite 200, Raleigh, NC 27601 - (P)919-555-0142</div>
-      </div>
-      <div class="note">
-        <div class="meta" data-ts="2026-03-18T14:42:00Z"><b>Mar 18, 2026</b> | 10:42 AM ET<span class="author" title="Author: client">Highmark</span></div>
-        <div class="text">per Claims data, services for provider Dr. Susan Barnes were rendered @ 123 Main St., #330, New York, NY 12345 / Ph: 718-555-1234; location is a Datavant Embedded Site (Site ID: 48213)</div>
-      </div>
-      <div class="note">
-        <div class="meta" data-ts="2026-03-12T19:15:00Z"><b>Mar 12, 2026</b> | 3:15 PM ET<span class="author" title="Author: client">Aetna</span></div>
-        <div class="text">Please have this org merged into the primary Org [ID 90317]</div>
-      </div>
-    </div>
+    <div class="list" id="clientList"></div>
   </div>
 </div>
 
@@ -310,14 +300,128 @@ New York, NY 12345</div></div>
   }));
 
 
-  // Client note timestamps render in the agent's local time (browser time zone)
-  document.querySelectorAll('#panel-client .meta[data-ts]').forEach(el => {
-    const d = new Date(el.dataset.ts);
-    const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
-    el.querySelector('b').textContent = date;
-    el.firstElementChild.nextSibling.textContent = ' | ' + time;
-  });
+  // ---------- Example phones (mockup control) ----------
+  // Each example mirrors a row type in the "Examples" tab of the test sheet (IDs A1, B1, ...).
+  // All names, phones, faxes and addresses are fictional. Note wording is adapted from real patterns.
+  // ts values are UTC; the drawer shows them in the agent's local time.
+  const T = (s, c, t, x) => ({ ts: s, client: c, text: t });
+  const examplePhones = [
+    { id: 'orig', label: 'Original mockup: 4 notes, 3 clients',
+      desc: 'The default view from the earlier mockup.',
+      site: { name: 'Manhattan Internal Medicine', addr: '123 Main St., #330,\nNew York, NY 12345', phone: '718-555-1234', fax: '718-555-5678' },
+      notes: [
+        T('2026-03-20T13:05:00Z', 'Aetna', 'Please outreach to the provider office today between 1-3:00 central time.'),
+        T('2026-03-19T17:30:00Z', 'Centene', 'DV is not at the correct location. Please move to NC and use 456 Oak Ave., Suite 200, Raleigh, NC 27601 - (P)919-555-0142'),
+        T('2026-03-18T14:42:00Z', 'Highmark', 'per Claims data, services for provider Dr. Susan Barnes were rendered @ 123 Main St., #330, New York, NY 12345 / Ph: 718-555-1234; location is a Datavant Embedded Site (Site ID: 48213)'),
+        T('2026-03-12T19:15:00Z', 'Aetna', 'Please have this org merged into the primary Org [ID 90317]')
+      ] },
+    { id: 'none', label: 'No client notes',
+      desc: 'About 74% of the pilot phones. The Client Notes button is hidden. The zero-notes design is still an open decision.',
+      site: { name: 'Riverside Family Practice', addr: '410 River Rd.,\nColumbus, OH 43215', phone: '614-555-0100', fax: '614-555-0101' },
+      notes: [] },
+    { id: 'A1', label: 'A1: one note, one client (fax instruction)',
+      desc: 'Short and direct. About 14% of the pilot phones have exactly one note.',
+      site: { name: 'Lakeview Family Medicine', addr: '88 Lake St.,\nWarren, OH 44481', phone: '330-555-0111', fax: '330-555-0112' },
+      notes: [ T('2026-12-17T15:10:00Z', 'Centene', 'Called 330-555-0111. Spoke to office rep who advised sending the request to fax 330-555-0198 ATTN: Medical Records.') ] },
+    { id: 'A3', label: 'A3: one note, one client (structured call log)',
+      desc: 'A call log written from the standard template, with line breaks.',
+      site: { name: 'Harbor Internal Medicine', addr: '234 E. 149th St., 1st Floor,\nBronx, NY 10451', phone: '718-555-0121', fax: '718-555-0122' },
+      notes: [ T('2026-12-17T17:20:00Z', 'Aetna', '12/17/26 Called 718-555-0121 found on google\nSpoke to: Dana\nVerified provider: Dr. Susan Barnes\nConfirmed site\'s address: 234 E. 149th St., Bronx, NY 10451\nSend provider package to: 234 E. 149th St., 1st Floor, Room B77\nATTN: Medical Records\nRetrieval Method: Fax') ] },
+    { id: 'B1', label: 'B1: 2+ notes, one client, different text',
+      desc: 'The same site was called twice, a month apart.',
+      site: { name: 'Pacific Cardiology Group', addr: '55 Bay Ave.,\nChula Vista, CA 91910', phone: '619-555-0131', fax: '619-555-0132' },
+      notes: [
+        T('2026-12-02T20:05:00Z', 'Centene', '12/2 Spoke to the front desk at 619-555-0131 who verified provider and member demographics. Advised faxing request to 619-555-0199.'),
+        T('2026-11-16T18:40:00Z', 'Centene', '11/16 - Dialed 619-555-0131 and spoke to the front desk. She verified provider and facility address. Advised faxing request to 619-555-0199.')
+      ] },
+    { id: 'C1', label: 'C1: same text repeated across projects',
+      desc: 'Three identical notes from three of one client\'s projects. About 27% of notes repeat across projects.',
+      site: { name: 'Summit Orthopedics', addr: '700 Summit Blvd.,\nDenver, CO 80202', phone: '303-555-0141', fax: '303-555-0142' },
+      notes: [
+        T('2026-12-18T14:00:00Z', 'Highmark', 'Releasing with new phone number located through research (start file, CPL, or historical phone).'),
+        T('2026-12-18T14:00:00Z', 'Highmark', 'Releasing with new phone number located through research (start file, CPL, or historical phone).'),
+        T('2026-12-18T14:00:00Z', 'Highmark', 'Releasing with new phone number located through research (start file, CPL, or historical phone).')
+      ] },
+    { id: 'D1', label: 'D1: notes from 2 clients',
+      desc: 'Two clients with two different kinds of note. About 140 of the 4,533 pilot phones have notes from 2 clients.',
+      site: { name: 'Bluegrass Primary Care', addr: '1120 Main St.,\nLondon, KY 40741', phone: '859-555-0151', fax: '859-555-0152' },
+      notes: [
+        T('2026-12-21T16:30:00Z', 'Aetna', 'Verified provider/chart is at a different location. Please chase the updated location address: 1120 Main St., London, KY 40741 and use phone number: 859-555-0151'),
+        T('2026-12-10T19:00:00Z', 'Centene', 'Releasing with new phone located via TIN / address research.')
+      ] },
+    { id: 'D3', label: 'D3: contradictory notes from 2 clients',
+      desc: 'The payment notes disagree. Each is the latest note on a different target, so all of them show.',
+      site: { name: 'Rio Grande Neurology', addr: '300 Palm Ave.,\nMcAllen, TX 78501', phone: '956-555-0161', fax: '956-555-0162' },
+      notes: [
+        T('2026-11-13T20:30:00Z', 'Centene', 'Spoke with the front desk at 956-555-0161. Re-established contact after previous outreach became unresponsive. Site reaffirmed its commitment to provide the requested charts. Provider package faxed to 956-555-0199 on 11/13/26. Site committed to providing the charts by 12/1/26 via fax.'),
+        T('2026-11-10T15:00:00Z', 'Optum Insight', 'Approval up to $35'),
+        T('2026-08-19T15:00:00Z', 'Optum Insight', 'Plan approves pre-payment of $50 per chart.'),
+        T('2026-07-30T15:00:00Z', 'Optum Insight', 'Plan DOES NOT APPROVE. PRE/POST PAYMENT SPECIFICATION NEEDED.')
+      ] },
+    { id: 'E1', label: 'E1: long list (8 notes)',
+      desc: 'Eight short notes that say nearly the same thing. About 7% of phones with notes have 6 or more; the maximum seen is 37.',
+      site: { name: 'Prairie Eye Consultants', addr: '910 Wayne St.,\nFort Wayne, IN 46802', phone: '260-555-0171', fax: '260-555-0172' },
+      notes: [
+        T('2026-12-17T15:00:00Z', 'Centene', 'UPDATED LOCATION, PLEASE RESEND THIS REQUEST.'),
+        T('2026-12-11T15:00:00Z', 'Centene', 'UPDATED LOCATION, PLEASE SEND REQUEST'),
+        T('2026-12-08T15:00:00Z', 'Centene', 'UPDATED FAX# PLEASE RESEND REQUEST'),
+        T('2026-12-03T15:30:00Z', 'Centene', 'UPDATED LOCATION PLEASE SEND REQUEST'),
+        T('2026-12-03T15:00:00Z', 'Centene', 'UPDATED INFO PLEASE RESEND REQUEST'),
+        T('2026-12-03T14:30:00Z', 'Centene', 'UPDATED INFO'),
+        T('2026-12-03T14:00:00Z', 'Centene', 'UPDATED LOCATION'),
+        T('2026-11-05T15:00:00Z', 'Centene', 'UPDATED PH AND FAX#')
+      ] },
+    { id: 'F1', label: 'F1: payment note',
+      desc: 'A pend release note about a payment amount.',
+      site: { name: 'Lone Star Retina', addr: '12 Oak Ct.,\nWaxahachie, TX 75165', phone: '972-555-0181', fax: '972-555-0182' },
+      notes: [ T('2026-10-19T14:00:00Z', 'Aetna', 'Releasing based on $ amount listed - not amount in note.') ] },
+    { id: 'F8', label: 'F8: note with no information',
+      desc: 'Some notes say only "Released by Datavant" (51 of 2,651 distinct notes).',
+      site: { name: 'Great Lakes Pediatrics', addr: '45 Shore Dr.,\nSylvania, OH 43560', phone: '419-555-0191', fax: '419-555-0192' },
+      notes: [ T('2026-10-21T14:00:00Z', 'Highmark', 'Released by Datavant') ] },
+    { id: 'G1', label: 'G1: note describes a different site',
+      desc: 'The phone is in Brookings, SD. The note is about a site in Marshall, MN reached on another number. This happens after reroutes.',
+      site: { name: 'Prairie Health Clinic', addr: '200 Main Ave.,\nBrookings, SD 57006', phone: '605-555-0201', fax: '605-555-0202' },
+      notes: [ T('2026-12-17T16:45:00Z', 'Optum Insight', 'Called 507-555-0210 and spoke with the front desk, who confirmed provider Dr. Lisa Example and address 1521 Carlson St., Marshall, MN 56258. Medical Records fax 605-555-0299. Charts will be sent in via portal. Please submit for processing.') ] }
+  ];
+
+  // Client note timestamps render in the agent's local time (browser time zone).
+  // Note text is inserted as plain text (textContent), never as HTML.
+  function renderClientNotes(p) {
+    const list = document.getElementById('clientList');
+    list.textContent = '';
+    [...p.notes].sort((a, b) => new Date(b.ts) - new Date(a.ts)).forEach(n => {
+      const d = new Date(n.ts);
+      const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+      const note = document.createElement('div'); note.className = 'note';
+      const meta = document.createElement('div'); meta.className = 'meta'; meta.dataset.ts = n.ts;
+      const b = document.createElement('b'); b.textContent = date;
+      const tag = document.createElement('span'); tag.className = 'author'; tag.title = 'Author: client'; tag.textContent = n.client;
+      meta.append(b, document.createTextNode(' | ' + time), tag);
+      const text = document.createElement('div'); text.className = 'text'; text.textContent = n.text;
+      note.append(meta, text);
+      list.appendChild(note);
+    });
+    document.getElementById('clientCount').textContent = p.notes.length;
+    const card = document.querySelector('.notecard[data-panel="client"]');
+    card.style.display = p.notes.length ? '' : 'none';
+    if (!p.notes.length && panels.client.classList.contains('open')) closeAll();
+  }
+  function selectPhone(id) {
+    const p = examplePhones.find(x => x.id === id);
+    document.getElementById('siteName').textContent = p.site.name;
+    document.getElementById('siteAddr').textContent = p.site.addr;
+    document.getElementById('sitePhone').textContent = p.site.phone;
+    document.getElementById('siteFax').textContent = p.site.fax;
+    document.getElementById('refId').textContent = 'NR-' + p.site.phone + '-12345';
+    document.getElementById('demoDesc').textContent = p.desc;
+    renderClientNotes(p);
+  }
+  const demoSel = document.getElementById('demoPhone');
+  examplePhones.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; demoSel.appendChild(o); });
+  demoSel.addEventListener('change', () => selectPhone(demoSel.value));
+  selectPhone('orig');
 
   // ---------- Call Actions workspace ----------
   const $ = id => document.getElementById(id);
